@@ -1,0 +1,4 @@
+item_code,item_name,generic_name,category,manufacturer,unit,is_available,cost_price,mrp,vat_percent,bonus_percent
+PROD001,Paracetamol 500mg Tablet,Paracetamol,Analgesic,Pharma Corp,Strip of 10,true,25.50,35.00,13,0
+PROD002,Amoxicillin 250mg Capsule,Amoxicillin,Antibiotic,MediPharm Ltd,Strip of 15,true,45.00,60.00,13,5
+PROD003,Omeprazole 20mg Tablet,Omeprazole,Anti-ulcer,GastroMed,Strip of 10,true,32.00,45.00,13,0

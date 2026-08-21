@@ -1,70 +1,103 @@
-# GitHub Codespaces ♥️ React
+# MedLink - B2B Pharmaceutical Marketplace
 
-Welcome to your shiny new Codespace running React! We've got everything fired up and running for you to explore React.
+MedLink is a platform connecting pharmaceutical wholesalers and retail pharmacies in Nepal.
 
-You've got a blank canvas to work on from a git perspective as well. There's a single initial commit with the what you're seeing right now - where you go from here is up to you!
+## Overview
 
-Everything you do here is contained within this one codespace. There is no repository on GitHub yet. If and when you’re ready you can click "Publish Branch" and we’ll create your repository and push up your project. If you were just exploring then and have no further need for this code then you can simply delete your codespace and it's gone forever.
+- **Wholesalers** can upload/manage product catalogues, mark items available/out of stock, fulfill orders
+- **Retailers** can search medicines across all wholesalers, place orders, track order history
+- **Admins** review and verify business registrations based on submitted license numbers
 
-This project was bootstrapped for you with [Vite](https://vitejs.dev/).
+## Tech Stack
 
-## Available Scripts
+- **Backend**: Supabase (PostgreSQL + Auth + RLS)
+- **Frontend**: React with Vite
+- **Styling**: Tailwind CSS classes
+- **CSV Import**: PapaParse
 
-In the project directory, you can run:
+## Setup Instructions
 
-### `npm start`
+### 1. Supabase Configuration
 
-We've already run this for you in the `Codespaces: server` terminal window below. If you need to stop the server for any reason you can just run `npm start` again to bring it back online.
+1. Create a new Supabase project at https://supabase.com
+2. Go to SQL Editor and run the contents of `supabase-schema.sql`
+3. Update credentials in `src/lib/supabase.js`:
+   ```javascript
+   const SUPABASE_URL = 'https://YOUR_PROJECT_ID.supabase.co';
+   const SUPABASE_ANON_KEY = 'YOUR_ANON_KEY';
+   ```
 
-Runs the app in the development mode.\
-Open [http://localhost:3000/](http://localhost:3000/) in the built-in Simple Browser (`Cmd/Ctrl + Shift + P > Simple Browser: Show`) to view your running application.
+### 2. Create Admin User
 
-The page will reload automatically when you make changes.\
-You may also see any lint errors in the console.
+Manually create an admin user in Supabase:
 
-### `npm test`
+```sql
+-- First, create the auth user via Supabase dashboard or:
+-- Then add to admins table:
+INSERT INTO admins (id) VALUES ('UUID_OF_AUTH_USER');
+```
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### 3. Install & Run
 
-### `npm run build`
+```bash
+npm install
+npm start
+```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Routes
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+| Route | Description |
+|-------|-------------|
+| `/` | Public homepage with wholesaler directory and medicine search |
+| `/login` | Login page |
+| `/register/wholesaler` | Wholesaler registration |
+| `/register/retailer` | Retailer registration |
+| `/wholesaler/:id` | Public wholesaler detail page |
+| `/admin` | Admin verification dashboard |
+| `/retailer/dashboard` | Retailer dashboard (search, cart, orders) |
+| `/wholesaler/dashboard` | Wholesaler dashboard (orders, products, customers, settings) |
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## CSV Import Template
 
-## Learn More
+Download from wholesaler dashboard or use `public/medlink_catalogue_template.csv`.
 
-You can learn more in the [Vite documentation](https://vitejs.dev/guide/).
+Required columns: `item_code`, `item_name`, `generic_name`, `unit`, `cost_price`
+Optional columns: `category`, `manufacturer`, `is_available`, `mrp`, `vat_percent`, `bonus_percent`
 
-To learn Vitest, a Vite-native testing framework, go to [Vitest documentation](https://vitest.dev/guide/)
+## Key Features
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+### Verification Flow
+- Businesses register with PAN, VAT, Registration Number, OCR Number, DDA License Number
+- No document upload - admin verifies by cross-checking numbers externally
+- Pending accounts can browse but cannot order/receive orders
 
-### Code Splitting
+### Ordering
+- Retailers can order from ANY verified wholesaler (no pre-approval needed)
+- Multi-wholesaler cart splits into separate orders at checkout
+- Delivery option only available if cart meets wholesaler's threshold
 
-This section has moved here: [https://sambitsahoo.com/blog/vite-code-splitting-that-works.html](https://sambitsahoo.com/blog/vite-code-splitting-that-works.html)
+### Order Status (3 stages)
+| Stage | Delivery Label | Pickup Label |
+|-------|---------------|--------------|
+| 1 | Your order is being prepared | Your order is being prepared |
+| 2 | On the way | Ready for pickup |
+| 3 | Delivered | Picked up |
 
-### Analyzing the Bundle Size
+### Access Control (RLS-enforced)
+- Public: Browse verified wholesalers (coarse info), search medicines
+- Verified Retailers: Full catalogue access, place orders
+- Wholesalers: Manage own catalogue, see retailer details only after they order
+- Admins: Full access to verification data
 
-This section has moved here: [https://github.com/btd/rollup-plugin-visualizer#rollup-plugin-visualizer](https://github.com/btd/rollup-plugin-visualizer#rollup-plugin-visualizer)
+## Out of Scope (MVP)
 
-### Making a Progressive Web App
+- Document upload for verification
+- Real-time inventory tracking
+- Payment gateway integration
+- Running balance/ledger for credit orders
+- Automated bonus application
+- Controlled substance flagging
 
-This section has moved here: [https://dev.to/hamdankhan364/simplifying-progressive-web-app-pwa-development-with-vite-a-beginners-guide-38cf](https://dev.to/hamdankhan364/simplifying-progressive-web-app-pwa-development-with-vite-a-beginners-guide-38cf)
+## License
 
-### Advanced Configuration
-
-This section has moved here: [https://vitejs.dev/guide/build.html#advanced-base-options](https://vitejs.dev/guide/build.html#advanced-base-options)
-
-### Deployment
-
-This section has moved here: [https://vitejs.dev/guide/build.html](https://vitejs.dev/guide/build.html)
-
-### Troubleshooting
-
-This section has moved here: [https://vitejs.dev/guide/troubleshooting.html](https://vitejs.dev/guide/troubleshooting.html)
+MIT
